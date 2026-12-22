@@ -1,9 +1,12 @@
+<!-- ver2 -->
+<!-- FÁJLNÉV: bp_d_graf_mob.html | ver2 (2026.12.22.): háromnyelvű feliratok (HU/EN/DE, lásd nyelv.js). -->
 <!DOCTYPE html>
 <html lang="hu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Duna Grafikon Mobil</title>
+  <title data-i18n="lapGrafMob">Duna Grafikon Mobil</title>
+  <script src="nyelv.js"></script>
 
   <style>
     * { box-sizing: border-box; }
@@ -121,20 +124,22 @@
 <body>
 
   <div class="top">
-    <span>TELJES ADATBÁZIS</span>
-    <a href="bp_d_graf.html">Asztali</a>
+    <span data-i18n="teljesAdat">TELJES ADATBÁZIS</span>
+    <a href="bp_d_graf.html" data-i18n="asztali">Asztali</a>
   </div>
 
   <div class="wrap">
 
+    <div class="nyelvvalto"></div>
+
     <div class="card">
-      <div class="valaszto-cim">Időszak</div>
+      <div class="valaszto-cim" data-i18n="idoszak">Időszak</div>
       <div class="valasztosor" id="idoszak-gombok"></div>
 
-      <div class="valaszto-cim">Bontás</div>
+      <div class="valaszto-cim" data-i18n="bontas">Bontás</div>
       <div class="valasztosor" id="bontas-gombok"></div>
 
-      <div class="valaszto-cim">Nézet (csak min-max bontásnál)</div>
+      <div class="valaszto-cim" data-i18n="nezet">Nézet (csak min-max bontásnál)</div>
       <div class="valasztosor" id="nezet-gombok"></div>
     </div>
 
@@ -149,16 +154,16 @@
          igy egy kicsi, de valos ingadozas (pl. 61 -> 6 cm) is jol lathato
          marad, nem nyomodik ossze egy kozos, nagy (0-1000) skalahoz kepest. -->
     <div class="card" id="chart-box-ketto" style="display:none;">
-      <div class="panel-cim">Maximum értékek</div>
+      <div class="panel-cim" data-i18n="maxErtek">Maximum értékek</div>
       <div class="panel-box"><canvas id="chart-max"></canvas></div>
-      <div class="panel-cim">Minimum értékek</div>
+      <div class="panel-cim" data-i18n="minErtek">Minimum értékek</div>
       <div class="panel-box"><canvas id="chart-min"></canvas></div>
     </div>
 
-    <div class="info" id="info">Adatok betöltése...</div>
-    <button class="btn-halvany" onclick="nagyitasVisszaallitas();">Nagyítás visszaállítása</button>
-    <a class="btn" href="index.html">&larr; Vissza a mobil kijelzőre</a>
-    <div class="hint">Csippents/húzz a grafikonon a nagyításhoz. Az adatok minden újratöltéskor frissülnek.</div>
+    <div class="info" id="info" data-i18n="betoltes">Adatok betöltése...</div>
+    <button class="btn-halvany" onclick="nagyitasVisszaallitas();" data-i18n="nagyitasVissza">Nagyítás visszaállítása</button>
+    <a class="btn" href="index.html" data-i18n="vMobil">&larr; Vissza a mobil kijelzőre</a>
+    <div class="hint" data-i18n="tippMobil">Csippents/húzz a grafikonon a nagyításhoz. Az adatok minden újratöltéskor frissülnek.</div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -175,12 +180,17 @@
     let chartMax = null;   // "ket panel" nezet - felso (max)
     let chartMin = null;   // "ket panel" nezet - also (min)
 
+    // Nyelvváltáskor a gombok és a grafikon feliratai is újraépülnek.
+    document.addEventListener("nyelvvaltas", function () {
+      if (osszesCimke.length) { gombokFelepitese(); chartFelepites(); }
+    });
+
     const adatUrl = "bp_d_adat.txt?t=" + Date.now();
 
     fetch(adatUrl)
       .then(function (valasz) {
         if (!valasz.ok) {
-          throw new Error("A bp_d_adat.txt nem erheto el (HTTP " + valasz.status + ")");
+          throw new Error(t("nemElerheto") + " (HTTP " + valasz.status + ")");
         }
         return valasz.text();
       })
@@ -205,7 +215,7 @@
       })
       .catch(function (hiba) {
         document.getElementById("info").textContent =
-          "Hiba történt az adatok betöltésekor: " + hiba.message;
+          t("hiba") + ": " + hiba.message;
       });
 
 
@@ -328,7 +338,7 @@
       idoszakDiv.innerHTML = "";
       IDOSZAKOK.forEach(function (i) {
         const gomb = document.createElement("button");
-        gomb.textContent = i.felirat;
+        gomb.textContent = t("p_" + i.kulcs);
         gomb.dataset.kulcs = i.kulcs;
         gomb.onclick = function () { idoszakValasztas(i.kulcs); };
         idoszakDiv.appendChild(gomb);
@@ -338,7 +348,7 @@
       bontasDiv.innerHTML = "";
       BONTASOK.forEach(function (b) {
         const gomb = document.createElement("button");
-        gomb.textContent = b.felirat;
+        gomb.textContent = t("b_" + b.kulcs);
         gomb.dataset.kulcs = b.kulcs;
         gomb.onclick = function () { bontasValasztas(b.kulcs); };
         bontasDiv.appendChild(gomb);
@@ -348,7 +358,7 @@
       nezetDiv.innerHTML = "";
       NEZETEK.forEach(function (nz) {
         const gomb = document.createElement("button");
-        gomb.textContent = nz.felirat;
+        gomb.textContent = t("n_" + nz.kulcs);
         gomb.dataset.kulcs = nz.kulcs;
         gomb.onclick = function () { nezetValasztas(nz.kulcs); };
         nezetDiv.appendChild(gomb);
@@ -478,7 +488,7 @@
       });
 
       document.getElementById("info").textContent =
-        "Pontok száma: " + cimkek.length + (cimkek.length > 0 ? " | Legfrissebb: " + cimkek[cimkek.length - 1] : "");
+        t("pontokRovid") + ": " + cimkek.length + (cimkek.length > 0 ? " | " + t("legfrissebb") + ": " + cimkek[cimkek.length - 1] : "");
     }
 
     function ketPanelRajzolasa(szurt) {
@@ -537,7 +547,7 @@
       });
 
       document.getElementById("info").textContent =
-        "Pontok száma: " + agg.cimkek.length + (agg.cimkek.length > 0 ? " | Legfrissebb: " + agg.cimkek[agg.cimkek.length - 1] : "");
+        t("pontokRovid") + ": " + agg.cimkek.length + (agg.cimkek.length > 0 ? " | " + t("legfrissebb") + ": " + agg.cimkek[agg.cimkek.length - 1] : "");
     }
   </script>
 </body>

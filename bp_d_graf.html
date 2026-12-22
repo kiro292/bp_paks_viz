@@ -1,9 +1,12 @@
+<!-- ver2 -->
+<!-- FÁJLNÉV: bp_d_graf.html | ver2 (2026.12.22.): háromnyelvű feliratok (HU/EN/DE, lásd nyelv.js). -->
 <!DOCTYPE html>
 <html lang="hu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Budapest Paks Grafikon</title>
+  <title data-i18n="lapGraf">Budapest Paks Grafikon</title>
+  <script src="nyelv.js"></script>
 
   <style>
     html, body {
@@ -130,25 +133,27 @@
 <body>
   <div class="container">
 
+    <div class="nyelvvalto"></div>
+
     <div class="top">
-      <a href="bp_d_asztali.html">&larr; Asztali kijelző</a>
-      <a class="secondary" href="bp_d_graf_mob.html">Mobil grafikon</a>
-      <a class="secondary" href="index.html">Mobil kijelző</a>
+      <a href="bp_d_asztali.html" data-i18n="vAsztali">&larr; Asztali kijelző</a>
+      <a class="secondary" href="bp_d_graf_mob.html" data-i18n="mobilGraf">Mobil grafikon</a>
+      <a class="secondary" href="index.html" data-i18n="mobilKijelzo">Mobil kijelző</a>
     </div>
 
-    <h1>Budapest &ndash; Paks vízállás (teljes elérhető idősor)</h1>
+    <h1 data-i18n="grafCim">Budapest &ndash; Paks vízállás (teljes elérhető idősor)</h1>
 
     <div class="valasztok">
       <div class="valaszto-blokk">
-        <div class="valaszto-cim">Időszak</div>
+        <div class="valaszto-cim" data-i18n="idoszak">Időszak</div>
         <div class="valasztosor" id="idoszak-gombok"></div>
       </div>
       <div class="valaszto-blokk">
-        <div class="valaszto-cim">Bontás</div>
+        <div class="valaszto-cim" data-i18n="bontas">Bontás</div>
         <div class="valasztosor" id="bontas-gombok"></div>
       </div>
       <div class="valaszto-blokk">
-        <div class="valaszto-cim">Nézet (csak min-max bontásnál)</div>
+        <div class="valaszto-cim" data-i18n="nezet">Nézet (csak min-max bontásnál)</div>
         <div class="valasztosor" id="nezet-gombok"></div>
       </div>
     </div>
@@ -162,16 +167,16 @@
 
     <!-- KET PANEL NEZET: kulon skala max-ra es kulon skala min-re -->
     <div id="chart-box-ketto" style="display:none;">
-      <div class="panel-cim">Maximum értékek</div>
+      <div class="panel-cim" data-i18n="maxErtek">Maximum értékek</div>
       <div class="panel-box"><canvas id="chart-max"></canvas></div>
-      <div class="panel-cim">Minimum értékek</div>
+      <div class="panel-cim" data-i18n="minErtek">Minimum értékek</div>
       <div class="panel-box"><canvas id="chart-min"></canvas></div>
     </div>
 
-    <button class="reset-btn" onclick="nagyitasVisszaallitas();">Nagyítás visszaállítása</button>
+    <button class="reset-btn" onclick="nagyitasVisszaallitas();" data-i18n="nagyitasVissza">Nagyítás visszaállítása</button>
 
-    <div class="info" id="info">Adatok betöltése...</div>
-    <div class="hint">Egérgörgővel nagyíthatsz / húzva eltolhatod a grafikont. Az adatok automatikusan frissülnek minden alkalommal, amikor újratöltöd ezt az oldalt.</div>
+    <div class="info" id="info" data-i18n="betoltes">Adatok betöltése...</div>
+    <div class="hint" data-i18n="tippAsztali">Egérgörgővel nagyíthatsz / húzva eltolhatod a grafikont. Az adatok automatikusan frissülnek minden alkalommal, amikor újratöltöd ezt az oldalt.</div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -188,12 +193,17 @@
     let chartMax = null;
     let chartMin = null;
 
+    // Nyelvváltáskor a gombok és a grafikon feliratai is újraépülnek.
+    document.addEventListener("nyelvvaltas", function () {
+      if (osszesCimke.length) { gombokFelepitese(); chartFelepites(); }
+    });
+
     const adatUrl = "bp_d_adat.txt?t=" + Date.now();
 
     fetch(adatUrl)
       .then(function (valasz) {
         if (!valasz.ok) {
-          throw new Error("A bp_d_adat.txt nem erheto el (HTTP " + valasz.status + ")");
+          throw new Error(t("nemElerheto") + " (HTTP " + valasz.status + ")");
         }
         return valasz.text();
       })
@@ -218,7 +228,7 @@
       })
       .catch(function (hiba) {
         document.getElementById("info").textContent =
-          "Hiba történt az adatok betöltésekor: " + hiba.message;
+          t("hiba") + ": " + hiba.message;
       });
 
 
@@ -340,7 +350,7 @@
       idoszakDiv.innerHTML = "";
       IDOSZAKOK.forEach(function (i) {
         const gomb = document.createElement("button");
-        gomb.textContent = i.felirat;
+        gomb.textContent = t("p_" + i.kulcs);
         gomb.dataset.kulcs = i.kulcs;
         gomb.onclick = function () { idoszakValasztas(i.kulcs); };
         idoszakDiv.appendChild(gomb);
@@ -350,7 +360,7 @@
       bontasDiv.innerHTML = "";
       BONTASOK.forEach(function (b) {
         const gomb = document.createElement("button");
-        gomb.textContent = b.felirat;
+        gomb.textContent = t("b_" + b.kulcs);
         gomb.dataset.kulcs = b.kulcs;
         gomb.onclick = function () { bontasValasztas(b.kulcs); };
         bontasDiv.appendChild(gomb);
@@ -360,7 +370,7 @@
       nezetDiv.innerHTML = "";
       NEZETEK.forEach(function (nz) {
         const gomb = document.createElement("button");
-        gomb.textContent = nz.felirat;
+        gomb.textContent = t("n_" + nz.kulcs);
         gomb.dataset.kulcs = nz.kulcs;
         gomb.onclick = function () { nezetValasztas(nz.kulcs); };
         nezetDiv.appendChild(gomb);
@@ -490,7 +500,7 @@
       });
 
       document.getElementById("info").textContent =
-        "Betöltött pontok száma: " + cimkek.length + (cimkek.length > 0 ? " | Legfrissebb: " + cimkek[cimkek.length - 1] : "");
+        t("pontok") + ": " + cimkek.length + (cimkek.length > 0 ? " | " + t("legfrissebb") + ": " + cimkek[cimkek.length - 1] : "");
     }
 
     function ketPanelRajzolasa(szurt) {
@@ -549,7 +559,7 @@
       });
 
       document.getElementById("info").textContent =
-        "Betöltött pontok száma: " + agg.cimkek.length + (agg.cimkek.length > 0 ? " | Legfrissebb: " + agg.cimkek[agg.cimkek.length - 1] : "");
+        t("pontok") + ": " + agg.cimkek.length + (agg.cimkek.length > 0 ? " | " + t("legfrissebb") + ": " + agg.cimkek[agg.cimkek.length - 1] : "");
     }
   </script>
 </body>

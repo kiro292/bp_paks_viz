@@ -3,7 +3,8 @@
 <head>
   <meta charset='UTF-8'>
   <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-  <title>Budapest, Paks vízállásai</title>
+  <title data-i18n='cimAsztali'>Budapest, Paks vízállásai</title>
+  <script src='nyelv.js' defer></script>
   <style>
     html, body {
       margin: 0;
@@ -105,31 +106,32 @@
 </head>
 <body>
   <div class='container'>
-    <div class='page-title'>Budapest, Paks vízállásai</div>
-    <div class='nav-link'><a href='index.html'>Mobil nézet</a></div>
+    <div class='nyelvvalto'></div>
+    <div class='page-title' data-i18n='cimAsztali'>Budapest, Paks vízállásai</div>
+    <div class='nav-link'><a href='index.html' data-i18n='mobilNezet'>Mobil nézet</a></div>
 
     <div class='station-block'>
       <div class='city'>BUDAPEST</div>
-      <div class='river'>DUNA</div>
-      <div class='station'>1646,5 fkm &middot; vízmérce 1026</div>
+      <div class='river' data-i18n='duna'>DUNA</div>
+      <div class='station'>1646,5 <span data-i18n='fkm'>fkm</span> &middot; <span data-i18n='vizmerce'>vízmérce</span> 1026</div>
       <div class='water'>182</div>
       <div class='unit'>cm</div>
-      <div class='time'>2026.12.22. 19:00</div>
+      <div class='time'>2026.12.22. 19:30</div>
     </div>
 
     <hr class='separator'>
-    <a class='chart-button' href='bp_d_graf.html'>Grafikon</a>
+    <a class='chart-button' href='bp_d_graf.html' data-i18n='grafikon'>Grafikon</a>
 
     <div class='station-block'>
       <div class='city'>PAKS</div>
-      <div class='river'>DUNA</div>
-      <div class='station'>1531,3 fkm &middot; vízmérce 549</div>
+      <div class='river' data-i18n='duna'>DUNA</div>
+      <div class='station'>1531,3 <span data-i18n='fkm'>fkm</span> &middot; <span data-i18n='vizmerce'>vízmérce</span> 549</div>
       <div class='water'>55</div>
       <div class='unit'>cm</div>
       <div class='time'>2026.12.22. 19:30</div>
     </div>
 
-    <div class='source'>Forrás: Vízügyi honlap</div>
+    <div class='source' data-i18n='forras'>Forrás: Vízügyi honlap</div>
   </div>
 </body>
 </html>
