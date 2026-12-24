@@ -1,6 +1,8 @@
-// ver2
+// ver3
 // ============================================================================
 // FÁJLNÉV: nyelv.js
+// ver3 (2026.12.24.): saját látogatás kihagyása (?sajat=1 / ?sajat=0),
+//   részletes leírás a számláló blokk fölött.
 // ver2 (2026.12.24.): Cloudflare látogatószámláló a fájl végén
 //   (mind a négy lap ezt a fájlt tölti be, ezért elég egy helyen).
 //
@@ -147,9 +149,38 @@
 // CSERE: ha a Cloudflare új kódrészletet ad, csak a TOKEN sorban kell az
 // idézőjelek közti 32 karaktert átírni (pontosan, kisbetű/nagybetű számít).
 // KIKAPCSOLÁS: ez a teljes blokk törölhető, a fordítás tőle független.
+//
+// SAJÁT LÁTOGATÁS KIHAGYÁSA (ver3):
+//   - BEKAPCSOLÁS (ne számoljon engem): a cím végére ?sajat=1
+//       https://bp-paks-viz-292.kiro1111111.workers.dev/?sajat=1
+//   - KIKAPCSOLÁS (számoljon újra):     a cím végére ?sajat=0
+//   - a "sajat" szót kisbetűvel kell írni, ékezet nélkül;
+//   - elég egyszer: a böngésző megjegyzi (localStorage, kulcs: "sajat"),
+//     és utána mind a négy lapon érvényes, végződés nélkül is;
+//   - minden eszközön és böngészőben (PC, iPhone) külön kell beállítani;
+//   - a böngészési adatok törlése után, illetve privát ablakban újra számol;
+//   - nem IP-cím alapján működik, ezért VPN mellett is jó.
 // ============================================================================
 (function () {
   var TOKEN = "39148a66aabc4ab29313c9b77f75f9d1";
+
+  // 1. lépés: van-e a cím végén ?sajat=1 vagy ?sajat=0
+  //    (ha nincs, a "kapcsolo" értéke null)
+  var kapcsolo = new URLSearchParams(window.location.search).get("sajat");
+
+  // 2. lépés: a beállítás elmentése, majd visszaolvasása.
+  //    A try/catch azért kell, mert ha a böngésző tiltja a tárolást,
+  //    a localStorage hibát dob; ilyenkor a lap ettől még működjön.
+  var sajatGep = false;
+  try {
+    if (kapcsolo === "1") localStorage.setItem("sajat", "1");
+    if (kapcsolo === "0") localStorage.removeItem("sajat");
+    sajatGep = localStorage.getItem("sajat") === "1";
+  } catch (e) {}
+
+  // 3. lépés: saját látogatásnál itt kilépünk, a számláló be sem töltődik.
+  //    (A kapcsolo === "1" akkor is kihagy, ha a mentés nem sikerült.)
+  if (sajatGep || kapcsolo === "1") return;
 
   // ugyanaz a típus és cím, mint a Cloudflare kódrészletében
   var szamlalo = document.createElement("script");
