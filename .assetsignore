@@ -1,4 +1,7 @@
+# .assetsignore - ami NEM kerül ki a weblapra (a Cloudflare kihagyja)
 .git
-wrangler.jsonc
 .assetsignore
+wrangler.jsonc
+.wrangler
+node_modules
 README.md
