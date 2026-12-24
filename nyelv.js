@@ -1,6 +1,8 @@
-// ver1
+// ver2
 // ============================================================================
 // FÁJLNÉV: nyelv.js
+// ver2 (2026.12.24.): Cloudflare látogatószámláló a fájl végén
+//   (mind a négy lap ezt a fájlt tölti be, ezért elég egy helyen).
 //
 // MIT CSINÁL: a weboldal mind a négy lapjának feliratait három nyelven
 // (magyar, angol, német) tárolja, és kirakja a HU / EN / DE gombokat.
@@ -134,4 +136,29 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gombok);
   else gombok();
+})();
+
+// ============================================================================
+// CLOUDFLARE LÁTOGATÓSZÁMLÁLÓ (Web Analytics)
+//
+// MIT CSINÁL: a lap megnyitásakor betölti a Cloudflare számlálóját.
+// A lapon semmi látható nem jelenik meg.
+//
+// CSERE: ha a Cloudflare új kódrészletet ad, csak a TOKEN sorban kell az
+// idézőjelek közti 32 karaktert átírni (pontosan, kisbetű/nagybetű számít).
+// KIKAPCSOLÁS: ez a teljes blokk törölhető, a fordítás tőle független.
+// ============================================================================
+(function () {
+  var TOKEN = "39148a66aabc4ab29313c9b77f75f9d1";
+
+  // ugyanaz a típus és cím, mint a Cloudflare kódrészletében
+  var szamlalo = document.createElement("script");
+  szamlalo.type = "module";
+  szamlalo.src = "https://static.cloudflareinsights.com/beacon.min.js";
+
+  // az oldal azonosítója
+  szamlalo.setAttribute("data-cf-beacon", JSON.stringify({ token: TOKEN }));
+
+  // hozzáadás a laphoz: ettől töltődik be
+  document.head.appendChild(szamlalo);
 })();
