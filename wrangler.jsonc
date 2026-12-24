@@ -1,0 +1,9 @@
+// wrangler.jsonc - a Cloudflare beállítása (kiro292/bp_paks_viz repó)
+// Mit csinál: a repó gyökeréből egyszerű (statikus) weblapot tesz ki "bp-paks-viz-292" néven.
+// A "name" legyen azonos a Cloudflare-ben megadott projektnévvel.
+// A kihagyandó fájlokat a .assetsignore sorolja fel.
+{
+  "name": "bp-paks-viz-292",
+  "compatibility_date": "2026-12-22",
+  "assets": { "directory": "./" }
+}
